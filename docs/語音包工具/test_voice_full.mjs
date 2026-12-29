@@ -171,6 +171,28 @@ const aj = await page.evaluate(() => {
   const noAudio = pool.filter(r => !vvClip(r.kana, 'A')).map(r => r.kana);
   return { subs8, subs14, rows8, rowsAll, miss, empty5, n: pool.length, noAudio };
 });
+
+// 形容詞過去形（2026-12-29）：第12課起形容詞表多「過去／過去否定」兩欄＋說明，之前的課沒有；總表一直都有；全部有音檔
+const ap = await page.evaluate(() => {
+  const th = () => [...document.querySelectorAll('#adj-body .lvtable thead th')].map(e => e.textContent.trim());
+  switchLesson(8); switchSection('adj');
+  const h8 = th(), intro8 = document.getElementById('adj-body').textContent.includes('過去的說法');
+  switchLesson(12); switchSection('adj');
+  const h12 = th(), intro12 = document.getElementById('adj-body').textContent.includes('過去的說法');
+  const miss = [];
+  document.querySelectorAll('#adj-body [data-say]').forEach(e => { if (!['A', 'B'].every(v => vvClip(e.dataset.say, v))) miss.push(e.dataset.say); });
+  const cell = (w, col) => { const tr = [...document.querySelectorAll('#adj-body .lvtable tbody tr')].find(t => t.cells[0].textContent === w);
+    return tr ? tr.cells[h12.indexOf(col)].textContent : null; };
+  const forms = [cell('近い', '過去'), cell('近い', '過去否定'), cell('簡単', '過去'), cell('簡単', '過去否定'), cell('いい', '過去'), cell('いい', '過去否定')];
+  switchLesson(14); switchSection('alladj');
+  const allTh = [...document.querySelectorAll('#alladj-tbody')[0].closest('table').querySelectorAll('thead th')].map(e => e.textContent);
+  document.querySelectorAll('#alladj-tbody td[data-say]').forEach(td => { if (!vvClip(td.dataset.say, 'A')) miss.push(td.dataset.say); });
+  return { h8, h12, intro8, intro12, miss, forms, allTh, yoku: [adjPast('いい', false), adjPastNeg('いい', false), adjPast('かっこいい', false)] };
+});
+ok('形容詞表：第12課起才有過去兩欄與說明', !ap.h8.some(t => /過去/.test(t)) && !ap.intro8 && ap.h12.some(t => /過去$/.test(t)) && ap.h12.some(t => /過去否定/.test(t)) && ap.intro12, ap);
+ok('形容詞過去形變得對（近い／簡単／いい）', JSON.stringify(ap.forms) === JSON.stringify(['近かったです', '近く なかったです', '簡単でした', '簡単じゃ ありませんでした', 'よかったです', 'よく なかったです'])
+   && JSON.stringify(ap.yoku) === JSON.stringify(['よかったです', 'よく なかったです', 'かっこよかったです']), ap);
+ok('形容詞總表有過去兩欄、過去形都有音檔', ap.allTh.includes('過去') && ap.allTh.includes('過去否定') && ap.miss.length === 0, ap.miss.slice(0, 10));
 ok('各課分頁順序：動詞 → 形容詞 → 副詞 → 文法',
    aj.subs8.indexOf('形容詞') === aj.subs8.indexOf('動詞') + 1 &&
    aj.subs8.indexOf('副詞') === aj.subs8.indexOf('形容詞') + 1 &&

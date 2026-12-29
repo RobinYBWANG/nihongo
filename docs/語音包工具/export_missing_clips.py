@@ -112,6 +112,24 @@ def adj_negk(ka, na):
     return ka[:-1] + 'く ないです'
 
 
+def adj_pastk(ka, na):
+    """跟 HTML 的 adjPast() 一樣：な→でした；い→かったです；いい→よかったです"""
+    if na:
+        return ka + 'でした'
+    if ka in ADJ_YOKU:
+        return re.sub(r'[いよ]い$', 'よかった', ka) + 'です'
+    return ka[:-1] + 'かったです'
+
+
+def adj_pnegk(ka, na):
+    """跟 HTML 的 adjPastNeg() 一樣：な→じゃ ありませんでした；い→く なかったです；いい→よく なかったです"""
+    if na:
+        return ka + 'じゃ ありませんでした'
+    if ka in ADJ_YOKU:
+        return re.sub(r'[いよ]い$', 'よく', ka) + ' なかったです'
+    return ka[:-1] + 'く なかったです'
+
+
 ADJ_KANA = []      # [(假名, 是不是な形容詞)]，I 段也要用
 if vd:
     for _k, _rows in vd['lessons'].items():
@@ -125,6 +143,8 @@ if vd:
             _na = _p == 'adjna'
             ADJ_KANA.append((_ka, _na))
             add(adj_negk(_ka, _na))
+            add(adj_pastk(_ka, _na))     # 過去兩欄（2026-12-29）
+            add(adj_pnegk(_ka, _na))
             if _na:
                 add(_ka + 'な')
 
