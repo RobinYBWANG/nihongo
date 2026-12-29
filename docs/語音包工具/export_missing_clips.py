@@ -163,6 +163,9 @@ if _m_adv and ADJ_KANA:
     for _ak, _aneg in _advs:
         for _ka, _na in ADJ_KANA:
             add(_ak + ' ' + (adj_negk(_ka, _na) if _aneg else _ka + 'です'))
+            add(_ak + ' ' + (adj_pnegk(_ka, _na) if _aneg else adj_pastk(_ka, _na)))   # 副詞＋時態（2026-12-29）
+    for _ka, _na in ADJ_KANA:
+        add(_ka + 'です')            # 只勾時態時的「現在肯定」題
 
 # E. 動詞小抽考「加入單字」的搭配句（<script id="vobj-data">，key = 動詞 word|kana，值 = [助詞, 名詞 word, 中文]）。
 #    文本規則要跟 HTML 的 vbPool() 一模一樣：名詞假名（多讀音只取第一行、去〜［］）＋助詞＋空格＋動詞假名活用形。

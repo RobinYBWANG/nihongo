@@ -377,6 +377,50 @@ ok('總表小考有副詞選項且題數不變', aaAdvChk.n1 === aaAdvChk.n0 && 
 ok('總表副詞題：否定對、課次留著、音檔全在',
    aaAdvChk.negOK && aaAdvChk.lesOK && aaAdvChk.noAudio === 0);
 
+// 形容詞小考「時態」（2026-12-29）：第12課起才出現；一輪題數不變；四種形都抽得到且變對；配否定副詞只出否定／過去否定；中文標得出時態；全有音檔
+const ajT = await page.evaluate(() => {
+  const r = {};
+  const keep = [ajAdv, ajTense, aaAdv, aaTense];
+  switchLesson(8); switchSection('adj'); ajPick();
+  r.hide8 = document.getElementById('aj-tense-l').style.display === 'none';
+  switchLesson(12); switchSection('adj'); ajPick();
+  r.show12 = document.getElementById('aj-tense-l').style.display !== 'none';
+  const n0 = adjRowsOf('12').length;
+  ajAdv = false; ajTense = true;
+  const seen = new Set(), wrong = [], miss = new Set(), zhBad = [];
+  for (let i = 0; i < 40; i++) ajPool().forEach(x => {
+    seen.add(x.form);
+    const want = x.form === 'pos' ? x.base.word + 'です' : x.base[x.form];
+    if (x.word !== want) wrong.push(x.word);
+    if (!vvClip(x.kana, 'A') || !vvClip(x.kana, 'B')) miss.add(x.kana);
+    const z = { pos: /^很/, neg: /^不/, past: /^當時很/, pneg: /^當時不/ }[x.form];
+    if (!z.test(x.mean)) zhBad.push(x.form + ':' + x.mean);
+  });
+  r.n = ajPool().length === n0; r.forms = [...seen].sort().join(','); r.wrong = wrong; r.zhBad = zhBad.slice(0, 5);
+  ajAdv = true;
+  const advBad = [];
+  for (let i = 0; i < 40; i++) ajPool().forEach(x => {
+    if (x.adv.neg !== (x.form === 'neg' || x.form === 'pneg')) advBad.push(x.word);
+    if (!vvClip(x.kana, 'A')) miss.add(x.kana);
+  });
+  r.advBad = advBad;
+  // 總表：所有課的形容詞 × 副詞 × 時態，音檔都要在
+  aaAdv = true; aaTense = true;
+  for (let i = 0; i < 30; i++) aaPool().forEach(x => { if (!vvClip(x.kana, 'A')) miss.add(x.kana); });
+  aaAdv = false;
+  for (let i = 0; i < 20; i++) aaPool().forEach(x => { if (!vvClip(x.kana, 'A')) miss.add(x.kana); });
+  r.miss = [...miss].slice(0, 10);
+  r.ans = (ajTense = true, ajAdv = false, adjAns(ajMake(adjRowsOf('12')[0], false, true), 'zh2jp'));
+  [ajAdv, ajTense, aaAdv, aaTense] = keep;
+  return r;
+});
+ok('形容詞小考「時態」第12課起才出現', ajT.hide8 && ajT.show12, ajT);
+ok('勾時態：一輪題數不變、四種形都抽得到且變對', ajT.n && ajT.forms === 'neg,past,pneg,pos' && ajT.wrong.length === 0, ajT);
+ok('勾時態：中文標出現在／否定／過去（很／不／當時）', ajT.zhBad.length === 0, ajT.zhBad);
+ok('時態＋副詞：配否定的副詞只接否定／過去否定', ajT.advBad.length === 0, ajT.advBad.slice(0, 5));
+ok('時態題（各課＋總表、含副詞）全有音檔', ajT.miss.length === 0, ajT.miss);
+ok('時態題的答案標出是哪一種形', /現在肯定|否定|過去/.test(ajT.ans), ajT.ans);
+
 // 手機寬度：分頁列有八個了，不可以凸出畫面外（2026-10-18）
 const vpBefore = page.viewportSize();
 await page.setViewportSize({ width: 375, height: 812 });   // iPhone 寬度
