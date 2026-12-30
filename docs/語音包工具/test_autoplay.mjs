@@ -44,7 +44,7 @@ await p.evaluate(() => { switchSection('quiz'); }); await p.waitForTimeout(500);
 await p.evaluate(() => { switchSection('vocab'); }); await p.waitForTimeout(500);
 out.push(['切分頁來回不該發音', await plays()]);
 // 動詞總表
-await p.evaluate(() => { switchLesson(14); switchSection('allverb'); }); await p.waitForTimeout(600);
+await p.evaluate(() => { switchLesson(15); switchSection('allverb'); }); await p.waitForTimeout(600);
 out.push(['進動詞總表不該發音', await plays()]);
 await p.click('#allverb-quiz .aq-mode[data-mode="listen"]'); await p.waitForTimeout(400);
 out.push(['動詞總表切只聽發音應該發音', await plays()]);
@@ -52,7 +52,7 @@ await p.evaluate(() => { switchLesson(4); switchSection('verb'); }); await p.wai
 out.push(['從動詞總表切回各課不該發音', await plays()]);
 // 「再聽一次」仍要能用
 await p.click('#allverb-quiz .aq-mode[data-mode="listen"]').catch(() => { });
-await p.evaluate(() => { switchLesson(14); switchSection('allverb'); }); await p.waitForTimeout(500); await plays();
+await p.evaluate(() => { switchLesson(15); switchSection('allverb'); }); await p.waitForTimeout(500); await plays();
 const hasPlay = await p.$('#av-q .aq-play');
 if (hasPlay) { await hasPlay.click(); await p.waitForTimeout(400); }
 out.push(['按「🔊 再聽一次」仍會發音', await plays()]);

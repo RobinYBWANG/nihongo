@@ -5,7 +5,6 @@
 # HTML 裡那些 rtmpl1..5 / buildReading1..4 的 JS 是死碼，沒有任何地方呼叫，改它不會有效果。
 #
 # 執行：python gen_reading.py 4 [套組數，預設 3]
-#       初級二：python gen_reading.py 1 4 ../minna2-notes.html（課號用內部的 1＝第13課，樣板在 TMPL2）
 #   之後要跑 本機補音檔.py 補新句子的音檔。
 #
 import json, os, random, re, sys
@@ -544,7 +543,9 @@ def rtmpl13(rows, rng):
     ]
 
 
-TMPL2 = {'1': rtmpl13}   # 初級二（minna2-notes.html）的內部課號
+
+
+TMPL['13'] = rtmpl13   # 第13課（初級二，2026-12-30 併進同一頁）
 
 
 def build_total(VV, rng, nset=2, target=150):
@@ -608,8 +609,6 @@ rng = random.Random(SEED)
 if LES == '99':
     sets = build_total(VV, rng, NSET if len(sys.argv) > 2 else 2)
 else:
-    if os.path.basename(HTML) == 'minna2-notes.html':
-        TMPL = TMPL2
     assert LES in TMPL, '第%s課還沒有朗讀樣板' % LES
     rows = vd['lessons'].get(LES, [])
     T = TMPL[LES](rows, rng)

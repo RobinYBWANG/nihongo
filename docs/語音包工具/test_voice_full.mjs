@@ -41,6 +41,24 @@ ok('clip 對應無斷鏈', dangling === 0);
 ok('三角色', stat && stat.voices === 3);
 ok('朗讀套組 1/2/3/99', stat && ['1','2','3','99'].every(k => stat.reading.includes(k)));
 
+// 2026-12-30 初級一＋初級二合併：第13課接在第12課後面，數字＝14、總學習＝15
+const merged = await page.evaluate(() => {
+  const tabs = [...document.querySelectorAll('#tabs .tab')].map(t => t.textContent.replace(/\s+/g, ' ').trim());
+  switchLesson(13);
+  const subs13 = subsFor(13).map(x => x[0]);
+  return { n: tabs.length, t13: tabs[12], t14: tabs[13], t15: tabs[14], words13: (workbook.lessons[13] || []).length,
+    subs13, gram13: !!GRAMMAR_DEFAULT[13], quiz13: (QUIZ_GRAMMAR[13] || []).length, read13: hasReading(13),
+    gq13: (GQUIZ['13'] || []).length, jo13: (JOSHI_ALL.match(/data-les="13"/g) || []).length,
+    allHas13: verbRows().some(r => +r.les === 13) && adjRows().some(r => +r.les === 13),
+    title: document.title };
+});
+ok('合併：15 個頁籤，第13課在第12課後面，接著數字、總學習',
+   merged.n === 15 && /^第13課/.test(merged.t13) && /數字/.test(merged.t14) && /總學習/.test(merged.t15), merged);
+ok('合併：第13課的單字、文法、測驗、小考、朗讀、助詞表都在',
+   merged.words13 >= 20 && merged.gram13 && merged.quiz13 > 0 && merged.gq13 > 0 && merged.read13 && merged.jo13 >= 3
+   && ['vocab', 'verb', 'adj', 'grammar', 'joshi', 'read', 'quiz'].every(s => merged.subs13.includes(s)), merged);
+ok('合併：總表（動詞）有第13課、頁面標題是初級筆記', merged.allHas13 && /初級筆記/.test(merged.title), merged);
+
 // 覆蓋率:走遍每課每分頁,每個 data-say 都能找到目前聲音的 clip
 const cover = await page.evaluate(() => {
   const missing = [];
@@ -77,7 +95,7 @@ ok('單字/假名全覆蓋', vocabCover.length === 0);
 // 各課文法小考
 const gq = await page.evaluate(() => {
   const out = { counts: {}, miss: [], sample: null, empty: null };
-  for (let n = 1; n <= 12; n++) {
+  for (let n = 1; n <= 13; n++) {
     switchLesson(n); switchSection('grammar');
     out.counts[n] = gqPool().length;
     for (const q of gqPool()) if (!vvClip(q.say || q.jp, 'A')) out.miss.push(q.say || q.jp);
@@ -142,7 +160,7 @@ const cq = await page.evaluate(() => {
   res.marked = box.querySelectorAll('.cq-opts .ok').length === 1 && !!box.querySelector('.cq-fb').textContent;
   switchLesson(3); switchSection('conj');
   res.l3 = /還不夠/.test(document.getElementById('conj-cq').textContent);
-  switchLesson(14); switchSection('allconj');
+  switchLesson(15); switchSection('allconj');
   res.all = document.getElementById('allconj-cq').querySelectorAll('.cq-opts button').length;
   return res;
 });
@@ -161,7 +179,7 @@ const aj = await page.evaluate(() => {
   });
   switchLesson(5); switchSection('adj');
   const empty5 = document.getElementById('adj-body').textContent;
-  switchLesson(14); switchSection('alladj');
+  switchLesson(15); switchSection('alladj');
   const subs14 = [...document.querySelectorAll('#subtabs .subtab')].map(e => e.textContent);
   const rowsAll = document.querySelectorAll('#alladj-tbody tr').length;
   document.querySelectorAll('#alladj-tbody td[data-say]').forEach(td => {
@@ -184,7 +202,7 @@ const ap = await page.evaluate(() => {
   const cell = (w, col) => { const tr = [...document.querySelectorAll('#adj-body .lvtable tbody tr')].find(t => t.cells[0].textContent === w);
     return tr ? tr.cells[h12.indexOf(col)].textContent : null; };
   const forms = [cell('近い', '過去'), cell('近い', '過去否定'), cell('簡単', '過去'), cell('簡単', '過去否定'), cell('いい', '過去'), cell('いい', '過去否定')];
-  switchLesson(14); switchSection('alladj');
+  switchLesson(15); switchSection('alladj');
   const allTh = [...document.querySelectorAll('#alladj-tbody')[0].closest('table').querySelectorAll('thead th')].map(e => e.textContent);
   document.querySelectorAll('#alladj-tbody td[data-say]').forEach(td => { if (!vvClip(td.dataset.say, 'A')) miss.push(td.dataset.say); });
   return { h8, h12, intro8, intro12, miss, forms, allTh, yoku: [adjPast('いい', false), adjPastNeg('いい', false), adjPast('かっこいい', false)] };
@@ -235,7 +253,7 @@ const bootErrs = [];
 const onBootErr = e => bootErrs.push(String(e));
 page.on('pageerror', onBootErr);
 const bootBad = [];
-for (let n = 1; n <= 14; n++) {
+for (let n = 1; n <= 15; n++) {
   bootErrs.length = 0;
   await page.evaluate(l => localStorage.setItem('jp_vocab_active_v2', l), String(n));
   await page.reload({ timeout: 90000 });
@@ -357,7 +375,7 @@ ok('取消勾選回到單純形容詞', ajAdvChk.back);
 
 // 形容詞總表的小考也有同一個勾選框，記憶鍵與各課分開
 const aaAdvChk = await page.evaluate(() => {
-  switchLesson(14); switchSection('alladj');
+  switchLesson(15); switchSection('alladj');
   const n0 = aaPool().length;
   const cb = document.getElementById('aa-adv');
   cb.checked = true; cb.dispatchEvent(new Event('change'));
@@ -461,7 +479,7 @@ const jq = await page.evaluate(() => {
   const badShape = bank.filter(q => q.segs.length !== q.slots.length + 1 || !q.slots.length).length;
   const noAudio = bank.filter(q => !vvClip(q.say, 'A')).map(q => q.say);
   const round = document.getElementById('jq-count').textContent;
-  switchLesson(14); switchSection('alljoshi');
+  switchLesson(15); switchSection('alljoshi');
   const allRound = document.getElementById('ajq-count').textContent;
   return { off, on, slots, badShape, noAudio, n: bank.length, round, allRound,
     scoped: bank.filter(q => q.les <= 7).length };
@@ -488,14 +506,14 @@ ok('聽力模式掀開同時顯示日文與中文',
 
 // 動詞總表（總學習）
 const verbTable = await page.evaluate(() => {
-  switchLesson(14); switchSection('allverb');
+  switchLesson(15); switchSection('allverb');
   const tds = [...document.querySelectorAll('#allverb-tbody td[data-say]')];
   return { rows: document.querySelectorAll('#allverb-tbody tr').length,
     cells: tds.length, miss: tds.filter(td => !vvClip(td.dataset.say, 'A')).map(td => td.dataset.say) };
 });
 // 總學習：朗讀總表 150 句、測驗 50 題
 const tot = await page.evaluate(() => {
-  switchLesson(14); switchSection('allread');
+  switchLesson(15); switchSection('allread');
   const lines = parseRead(VV_READING['99'][0]);
   switchSection('quiz'); buildTotalQuiz();
   return { 朗讀: lines.length, 朗讀缺音檔: lines.filter(l => !vvClip(l.jp, l.role === 'B' ? 'B' : 'A')).length,
@@ -543,7 +561,7 @@ ok('編輯功能保留', await page.evaluate(() => !!document.querySelector('#ad
 
 // 時間小考:segs 每個拼讀單位都有 clip;按 tq-say 不噴錯
 const tqOK = await page.evaluate(() => {
-  switchLesson(13); switchSection('time');
+  switchLesson(14); switchSection('time');
   let allCovered = true;
   for (let t = 0; t < 30; t++) {
     tqPick();
@@ -558,7 +576,7 @@ const tqOK = await page.evaluate(() => {
 ok('時間小考拼讀單位全覆蓋(30抽)', tqOK);
 // 月份與日期表（renderTime 執行時才產生，export 掃不到，特別驗）
 const md = await page.evaluate(() => {
-  switchLesson(13); switchSection('time');
+  switchLesson(14); switchSection('time');
   const miss = [];
   for (let m = 1; m <= 12; m++) if (!vvClip(monthKana(m), 'A')) miss.push(m + '月');
   for (let d = 1; d <= 31; d++) if (!vvClip(dateKana(d), 'A')) miss.push(d + '日');
@@ -577,7 +595,7 @@ ok('時間小考按發音不噴錯', errors.length === 0);
 
 // 數字小考:numReadingParts 各單位有 clip
 const nqOK = await page.evaluate(() => {
-  switchLesson(13); switchSection('num');
+  switchLesson(14); switchSection('num');
   for (const n of [0, 7, 34, 500, 8100, 45678, 99999]) {
     for (const p of numReadingParts(n)) { if (!vvClip(p, 'A')) return 'miss:' + p; }
   }

@@ -1053,3 +1053,9 @@ ode_modules`)。
 - 音檔:export I 段補「副詞＋過去／過去否定」與「形容詞＋です」→ 初級一新增 1611 個(約 19 分鐘)。
 - 踩到:總表那段 `let aaTense` 在檔案裡比各課小考後面,接線的 IIFE 放太前面會 TDZ 讓整支 JS 掛掉;接線要放在各自的 let 後面。
 - test_voice_full 加 6 項(92 PASS);test_minna2、test_autoplay 全過。
+
+## 2026-12-30 — 初級一＋初級二合併成「大家的日本語 初級筆記」
+- Why:使用者說只是換課本、筆記不該跟著換;學第13課時要找東西得回初級一那頁,總表也分兩邊。
+- What:`minna-notes.html` 變成 15 個頁籤(1〜13 課、14 數字、15 總學習),第13課的單字 24／文法／測驗 14／助詞表 3 列／朗讀 4 套與音檔對應從 minna2 搬進來(備註「初級一第N課」→「第N課」)。程式裡 13／14 的寫死處照 make_minna2 的清單挪成 14／15;**拿掉舊的一次性搬家程式**(lessons[14] 空、[13] 有就搬 —— 留著會把第13課搬去總學習)。JQ_MAXLES 13、hasReading／助詞／連接詞到 13。存著舊課次的人開頁時 13→14、14→15 一次(`jp_les15`);minna2 的訪客備註 `jp2_user_notes` 併進 `jp_user_notes` 一次(`jp2_notes_merged`)。
+- gen_grammar_quiz 的 L2 改成課號 13、gen_reading 加 `TMPL['13']`;重產文法小考(1225 題)、第13課朗讀、朗讀總表 4 套;音檔 0 缺。
+- `minna2-notes.html` 改成轉址頁(順便把課次設成 13);首頁兩張卡合成一張「初級筆記 第1〜25課」;刪 make_minna2.py、test_minna2.mjs;test_voice_full 課號跟著挪＋合併檢查 3 項(95 PASS),test_autoplay 14→15。

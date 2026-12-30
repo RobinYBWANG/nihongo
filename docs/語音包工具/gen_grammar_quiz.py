@@ -10,7 +10,7 @@
 # 單字或詞性有變動時重跑這支，然後跑 本機補音檔.py 補新句子的音檔。
 #
 # 執行：python gen_grammar_quiz.py [minna-notes.html]
-#       初級二：python gen_grammar_quiz.py ../minna2-notes.html（題目在下面的 L2）
+#       第13課起的題目寫在下面的 L2（固定句＋讀音）
 #
 import json, os, re, sys
 
@@ -875,10 +875,10 @@ def expand(les, rows, item):
     return out
 
 
-# ===== 初級二（minna2-notes.html）：內部課號 1＝第13課 =====
+# ===== 第13課起（初級二，2026-12-30 併進同一頁）=====
 # 一律寫固定句，讀音直接寫在第 4 欄（進 FIXED_SAY），不靠 REPL 猜。
 L2 = {
-    1: [
+    13: [
         ('① 〜が 欲しいです', '我想要錢', '私は お金が 欲しいです', 'わたしは おかねが ほしいです'),
         ('① 〜が 欲しいです', '想要車子', '車が 欲しいです', 'くるまが ほしいです'),
         ('① 〜が 欲しいです', '想要工作', '仕事が 欲しいです', 'しごとが ほしいです'),
@@ -919,11 +919,9 @@ L2 = {
         ('⑤ 〜を 散歩します', '7點左右起床', '7時ごろ 起きます', 'しちじごろ おきます'),
     ],
 }
-SAY2 = {}
-if os.path.basename(HTML) == 'minna2-notes.html':
-    T = {k: [(a, b, c, None) for a, b, c, d in v] for k, v in L2.items()}
-    SAY2 = {c: d for v in L2.values() for a, b, c, d in v}
-    SCOPE = {}
+for _k, _v in L2.items():
+    T[_k] = [(a, b, c, None) for a, b, c, d in _v]
+SAY2 = {c: d for v in L2.values() for a, b, c, d in v}
 
 h = open(HTML, encoding='utf-8').read()
 vd = json.loads(re.search(r'<script[^>]*id="vocab-data"[^>]*>(.*?)</script>', h, re.S).group(1))
